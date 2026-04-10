@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PethoMed - Advanced Pethology & Medical Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style.css">
+    
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // Simple Router Component
+        const Router = ({ children }) => {
+            const [currentPath, setCurrentPath] = useState(window.location.hash.slice(1) || '/');
+            
+            useEffect(() => {
+                const handleHashChange = () => {
+                    setCurrentPath(window.location.hash.slice(1) || '/');
+                    window.scrollTo(0, 0);
+                };
+                
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+            
+            return React.Children.map(children, child => {
+                if (child.props.path === currentPath) {
+                    return child;
+                }
+                return null;
+            });
+        };
+        
+        const Route = ({ path, children }) => children;
+        
+        const Link = ({ to, children, className = '' }) => (
+            <a href={`#${to}`} className={className}>
+                {children}
+            </a>
+        );
+        
+        // Navigation Component
+        const Navigation = () => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+            
+            useEffect(() => {
+                const handleScroll = () => {
+                    setIsScrolled(window.scrollY > 50);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            return (
+                <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${isScrolled ? 'glass-nav shadow-xl' : 'bg-transparent'}`}>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between items-center h-20">
+                            <Link to="/" className="flex items-center space-x-3">
+                                <div className="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center animate-pulse-slow">
+                                    <i className="fas fa-heartbeat text-2xl text-white"></i>
+                                </div>
+                                <span className="text-2xl font-bold gradient-text">PethoMed</span>
+                            </Link>
+                            
+                            {/* Desktop Menu */}
+                            <div className="hidden md:flex space-x-8">
+                                <Link to="/" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Home</Link>
+                                <Link to="/services" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Services</Link>
+                                <Link to="/about" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">About</Link>
+                                <Link to="/contact" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Contact</Link>
+                            </div>
+                            
+                            <div className="hidden md:block">
+                                <Link to="/contact" className="btn-primary px-6 py-3 rounded-lg text-white font-semibold inline-block">
+                                    Book Appointment
+                                </Link>
+                            </div>
+                            
+                            {/* Mobile Menu Button */}
+                            <button 
+                                className="md:hidden text-white text-2xl"
+                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            >
+                                <i className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
+                            </button>
+                        </div>
+                        
+                        {/* Mobile Menu */}
+                        {mobileMenuOpen && (
+                            <div className="md:hidden pb-6 animate-fadeIn">
+                                <div className="flex flex-col space-y-4">
+                                    <Link to="/" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Home</Link>
+                                    <Link to="/services" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Services</Link>
+                                    <Link to="/about" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">About</Link>
+                                    <Link to="/contact" className="text-gray-300 hover:text-white transition-colors duration-300 font-medium">Contact</Link>
+                                    <Link to="/contact" className="btn-primary px-6 py-3 rounded-lg text-white font-semibold text-center">
+                                        Book Appointment
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </nav>
+            );
+        };
+        
+        // Home Page
+        const HomePage = () => {
+            return (
+                <div className="min-h-screen">
+                    {/* Hero Section */}
+                    <section className="pt-32 pb-20 px-4 relative overflow-hidden">
+                        <div className="absolute inset-0 opacity-20">
+                            <div className="absolute top-20 left-10 w-72 h-72 bg-blue-600 rounded-full filter blur-3xl animate-float"></div>
+                            <div className="absolute bottom-20 right-10 w-96 h-96 bg-purple-600 rounded-full filter blur-3xl animate-float delay-300"></div>
+                        </div>
+                        
+                        <div className="max-w-7xl mx-auto relative z-10">
+                            <div className="text-center animate-fadeInUp">
+                                <h1 className="text-5xl md:text-7xl font-extrabold mb-6">
+                                    Advanced <span className="gradient-text">Pethology</span><br />
+                                    <span className="gradient-text">Medical Services</span>
+                                </h1>
+                                <p className="text-xl md:text-2xl text-gray-400 mb-10 max-w-3xl mx-auto animate-fadeInUp delay-200">
+                                    Cutting-edge pathology diagnostics and comprehensive medical care for better health outcomes
+                                </p>
+                                <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp delay-300">
+                                    <Link to="/services" className="btn-primary px-8 py-4 rounded-lg text-white font-semibold text-lg inline-block">
+                                        Explore Services
+                                    </Link>
+                                    <Link to="/contact" className="bg-gray-800 hover:bg-gray-700 px-8 py-4 rounded-lg text-white font-semibold text-lg inline-block transition-all duration-300">
+                                        Contact Us
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Features Section */}
+                    <section className="py-20 px-4">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="text-center mb-16 animate-fadeInUp">
+                                <h2 className="text-4xl md:text-5xl font-bold mb-4">Why Choose <span className="gradient-text">PethoMed</span></h2>
+                                <p className="text-gray-400 text-lg">Excellence in pathology and medical diagnostics</p>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-3 gap-8">
+                                {[
+                                    {
+                                        icon: 'fa-microscope',
+                                        title: 'Advanced Diagnostics',
+                                        description: 'State-of-the-art laboratory equipment for precise pathological analysis',
+                                        delay: '100'
+                                    },
+                                    {
+                                        icon: 'fa-user-md',
+                                        title: 'Expert Team',
+                                        description: 'Board-certified pathologists and medical specialists',
+                                        delay: '200'
+                                    },
+                                    {
+                                        icon: 'fa-clock',
+                                        title: 'Fast Results',
+                                        description: 'Quick turnaround times without compromising accuracy',
+                                        delay: '300'
+                                    }
+                                ].map((feature, index) => (
+                                    <div key={index} className={`bg-gray-900 p-8 rounded-2xl card-hover border border-gray-800 animate-fadeInUp delay-${feature.delay}`}>
+                                        <div className="w-16 h-16 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                                            <i className={`fas ${feature.icon} text-3xl text-white`}></i>
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-4">{feature.title}</h3>
+                                        <p className="text-gray-400">{feature.description}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Stats Section */}
+                    <section className="py-20 px-4 bg-gray-900/50">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                                {[
+                                    { number: '50K+', label: 'Tests Performed' },
+                                    { number: '98%', label: 'Accuracy Rate' },
+                                    { number: '24/7', label: 'Available Support' },
+                                    { number: '15+', label: 'Years Experience' }
+                                ].map((stat, index) => (
+                                    <div key={index} className="text-center animate-fadeInUp" style={{ animationDelay: `${index * 100}ms` }}>
+                                        <div className="text-4xl md:text-5xl font-bold gradient-text mb-2">{stat.number}</div>
+                                        <div className="text-gray-400">{stat.label}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* CTA Section */}
+                    <section className="py-20 px-4">
+                        <div className="max-w-4xl mx-auto text-center">
+                            <div className="gradient-bg rounded-3xl p-12 animate-fadeInUp">
+                                <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">Ready to Get Started?</h2>
+                                <p className="text-xl text-gray-200 mb-8">Schedule your appointment today and experience world-class medical care</p>
+                                <Link to="/contact" className="bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg inline-block hover:scale-105 transition-transform duration-300">
+                                    Book Your Appointment
+                                </Link>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+        
+        // Services Page
+        const ServicesPage = () => {
+            const services = [
+                {
+                    icon: 'fa-vial',
+                    title: 'Clinical Pathology',
+                    description: 'Comprehensive blood tests, urine analysis, and body fluid examinations for accurate disease detection',
+                    features: ['Hematology', 'Clinical Chemistry', 'Immunology', 'Urinalysis']
+                },
+                {
+                    icon: 'fa-dna',
+                    title: 'Molecular Diagnostics',
+                    description: 'Advanced genetic testing and molecular analysis for personalized treatment plans',
+                    features: ['PCR Testing', 'Genetic Screening', 'Cancer Markers', 'DNA Analysis']
+                },
+                {
+                    icon: 'fa-bacteria',
+                    title: 'Microbiology',
+                    description: 'Detection and identification of bacterial, viral, and fungal infections',
+                    features: ['Culture Tests', 'Sensitivity Testing', 'Viral Detection', 'Parasitology']
+                },
+                {
+                    icon: 'fa-x-ray',
+                    title: 'Histopathology',
+                    description: 'Microscopic examination of tissue samples for disease diagnosis',
+                    features: ['Biopsy Analysis', 'Tumor Grading', 'Immunohistochemistry', 'Frozen Sections']
+                },
+                {
+                    icon: 'fa-heart-pulse',
+                    title: 'Cardiac Diagnostics',
+                    description: 'Comprehensive heart health assessments and cardiac marker testing',
+                    features: ['ECG Analysis', 'Troponin Tests', 'Lipid Profile', 'Cardiac Risk Assessment']
+                },
+                {
+                    icon: 'fa-syringe',
+                    title: 'Hormone Testing',
+                    description: 'Complete endocrine system evaluation and hormone level monitoring',
+                    features: ['Thyroid Panel', 'Diabetes Screening', 'Fertility Tests', 'Metabolic Profile']
+                }
+            ];
+            
+            return (
+                <div className="min-h-screen pt-32 pb-20 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mb-16 animate-fadeInUp">
+                            <h1 className="text-5xl md:text-6xl font-extrabold mb-6">
+                                Our <span className="gradient-text">Services</span>
+                            </h1>
+                            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+                                Comprehensive pathology and medical diagnostic services powered by cutting-edge technology
+                            </p>
+                        </div>
+                        
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {services.map((service, index) => (
+                                <div key={index} className={`bg-gray-900 p-8 rounded-2xl card-hover border border-gray-800 animate-fadeInUp delay-${(index % 3) * 100}`}>
+                                    <div className="w-16 h-16 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                                        <i className={`fas ${service.icon} text-3xl text-white`}></i>
+                                    </div>
+                                    <h3 className="text-2xl font-bold mb-4">{service.title}</h3>
+                                    <p className="text-gray-400 mb-6">{service.description}</p>
+                                    <div className="space-y-2">
+                                        {service.features.map((feature, idx) => (
+                                            <div key={idx} className="flex items-center text-gray-300">
+                                                <i className="fas fa-check-circle text-blue-500 mr-3"></i>
+                                                <span>{feature}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        <div className="mt-16 text-center animate-fadeInUp delay-400">
+                            <Link to="/contact" className="btn-primary px-8 py-4 rounded-lg text-white font-semibold text-lg inline-block">
+                                Schedule a Consultation
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // About Page
+        const AboutPage = () => {
+            const team = [
+                {
+                    name: 'Dr. Sarah Johnson',
+                    role: 'Chief Pathologist',
+                    icon: 'fa-user-md',
+                    specialty: 'Clinical Pathology & Diagnostics'
+                },
+                {
+                    name: 'Dr. Michael Chen',
+                    role: 'Molecular Diagnostics Lead',
+                    icon: 'fa-user-doctor',
+                    specialty: 'Genetic Testing & Research'
+                },
+                {
+                    name: 'Dr. Emily Rodriguez',
+                    role: 'Histopathology Specialist',
+                    icon: 'fa-user-nurse',
+                    specialty: 'Tissue Analysis & Cancer Detection'
+                },
+                {
+                    name: 'Dr. James Williams',
+                    role: 'Microbiology Director',
+                    icon: 'fa-user-md',
+                    specialty: 'Infectious Disease Testing'
+                }
+            ];
+            
+            return (
+                <div className="min-h-screen pt-32 pb-20 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mb-16 animate-fadeInUp">
+                            <h1 className="text-5xl md:text-6xl font-extrabold mb-6">
+                                About <span className="gradient-text">PethoMed</span>
+                            </h1>
+                            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+                                Leading the future of pathology and medical diagnostics with innovation and expertise
+                            </p>
+                        </div>
+                        
+                        {/* Mission Section */}
+                        <div className="grid md:grid-cols-2 gap-12 mb-20">
+                            <div className="animate-slideInLeft">
+                                <h2 className="text-4xl font-bold mb-6">Our Mission</h2>
+                                <p className="text-gray-400 text-lg mb-6">
+                                    At PethoMed, we are dedicated to providing the highest quality pathology and medical diagnostic services. 
+                                    Our mission is to deliver accurate, timely results that empower healthcare providers and patients to make 
+                                    informed decisions about their health.
+                                </p>
+                                <p className="text-gray-400 text-lg">
+                                    We combine cutting-edge technology with the expertise of board-certified pathologists to ensure precision 
+                                    in every test we perform. Our commitment to excellence has made us a trusted partner in healthcare.
+                                </p>
+                            </div>
+                            
+                            <div className="animate-slideInRight">
+                                <h2 className="text-4xl font-bold mb-6">Our Vision</h2>
+                                <p className="text-gray-400 text-lg mb-6">
+                                    We envision a future where advanced pathology diagnostics are accessible to everyone, enabling early 
+                                    detection and better treatment outcomes for all patients.
+                                </p>
+                                <div className="space-y-4">
+                                    {[
+                                        'Innovation in diagnostic technology',
+                                        'Patient-centered care approach',
+                                        'Continuous professional development',
+                                        'Community health advancement'
+                                    ].map((value, index) => (
+                                        <div key={index} className="flex items-center">
+                                            <i className="fas fa-star text-yellow-500 mr-3"></i>
+                                            <span className="text-gray-300">{value}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Team Section */}
+                        <div className="mb-16">
+                            <h2 className="text-4xl font-bold text-center mb-12 animate-fadeInUp">
+                                Meet Our <span className="gradient-text">Expert Team</span>
+                            </h2>
+                            
+                            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                                {team.map((member, index) => (
+                                    <div key={index} className={`bg-gray-900 p-6 rounded-2xl card-hover border border-gray-800 text-center animate-fadeInUp delay-${index * 100}`}>
+                                        <div className="w-24 h-24 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                                            <i className={`fas ${member.icon} text-4xl text-white`}></i>
+                                        </div>
+                                        <h3 className="text-xl font-bold mb-2">{member.name}</h3>
+                                        <p className="text-blue-400 font-semibold mb-2">{member.role}</p>
+                                        <p className="text-gray-400 text-sm">{member.specialty}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        {/* Certifications */}
+                        <div className="bg-gray-900/50 rounded-2xl p-12 text-center animate-fadeInUp">
+                            <h2 className="text-3xl font-bold mb-8">Accreditations & Certifications</h2>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                                {[
+                                    { icon: 'fa-certificate', text: 'CAP Accredited' },
+                                    { icon: 'fa-award', text: 'ISO 15189 Certified' },
+                                    { icon: 'fa-shield-halved', text: 'CLIA Compliant' },
+                                    { icon: 'fa-medal', text: 'JCI Accredited' }
+                                ].map((cert, index) => (
+                                    <div key={index} className="flex flex-col items-center">
+                                        <i className={`fas ${cert.icon} text-4xl gradient-text mb-3`}></i>
+                                        <span className="text-gray-300 font-semibold">{cert.text}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Contact Page
+        const ContactPage = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                phone: '',
+                service: '',
+                message: ''
+            });
+            
+            const [submitted, setSubmitted] = useState(false);
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setSubmitted(true);
+                setTimeout(() => {
+                    setSubmitted(false);
+                    setFormData({ name: '', email: '', phone: '', service: '', message: '' });
+                }, 3000);
+            };
+            
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+            
+            return (
+                <div className="min-h-screen pt-32 pb-20 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mb-16 animate-fadeInUp">
+                            <h1 className="text-5xl md:text-6xl font-extrabold mb-6">
+                                Contact <span className="gradient-text">Us</span>
+                            </h1>
+                            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+                                Get in touch with our team for appointments, inquiries, or consultations
+                            </p>
+                        </div>
+                        
+                        <div className="grid md:grid-cols-2 gap-12">
+                            {/* Contact Information */}
+                            <div className="animate-slideInLeft">
+                                <h2 className="text-3xl font-bold mb-8">Get In Touch</h2>
+                                
+                                <div className="space-y-6">
+                                    {[
+                                        {
+                                            icon: 'fa-location-dot',
+                                            title: 'Visit Us',
+                                            content: '123 Medical Plaza, Healthcare District',
+                                            sub: 'New York, NY 10001'
+                                        },
+                                        {
+                                            icon: 'fa-phone',
+                                            title: 'Call Us',
+                                            content: '+1 (555) 123-4567',
+                                            sub: 'Mon-Fri: 8am - 6pm'
+                                        },
+                                        {
+                                            icon: 'fa-envelope',
+                                            title: 'Email Us',
+                                            content: 'info@pethomed.com',
+                                            sub: 'support@pethomed.com'
+                                        },
+                                        {
+                                            icon: 'fa-clock',
+                                            title: 'Working Hours',
+                                            content: 'Monday - Friday: 8:00 AM - 6:00 PM',
+                                            sub: 'Saturday: 9:00 AM - 2:00 PM'
+                                        }
+                                    ].map((info, index) => (
+                                        <div key={index} className="flex items-start space-x-4 bg-gray-900 p-6 rounded-xl border border-gray-800">
+                                            <div className="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                                                <i className={`fas ${info.icon} text-xl text-white`}></i>
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-lg mb-1">{info.title}</h3>
+                                                <p className="text-gray-400">{info.content}</p>
+                                                <p className="text-gray-500 text-sm">{info.sub}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                {/* Social Links */}
+                                <div className="mt-8">
+                                    <h3 className="text-xl font-bold mb-4">Follow Us</h3>
+                                    <div className="flex space-x-4">
+                                        {[
+                                            { icon: 'fa-facebook', color: 'hover:text-blue-500' },
+                                            { icon: 'fa-twitter', color: 'hover:text-sky-400' },
+                                            { icon: 'fa-linkedin', color: 'hover:text-blue-600' },
+                                            { icon: 'fa-instagram', color: 'hover:text-pink-500' }
+                                        ].map((social, index) => (
+                                            <a key={index} href="#" className={`w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center ${social.color} transition-colors duration-300 border border-gray-800`}>
+                                                <i className={`fab ${social.icon} text-xl`}></i>
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Contact Form */}
+                            <div className="animate-slideInRight">
+                                <div className="bg-gray-900 p-8 rounded-2xl border border-gray-800">
+                                    <h2 className="text-3xl font-bold mb-6">Send Us a Message</h2>
+                                    
+                                    {submitted ? (
+                                        <div className="bg-green-900/30 border border-green-500 rounded-lg p-6 text-center animate-fadeIn">
+                                            <i className="fas fa-check-circle text-5xl text-green-500 mb-4"></i>
+                                            <h3 className="text-2xl font-bold text-green-400 mb-2">Thank You!</h3>
+                                            <p className="text-gray-300">Your message has been sent successfully. We'll get back to you soon.</p>
+                                        </div>
+                                    ) : (
+                                        <form onSubmit={handleSubmit} className="space-y-6">
+                                            <div>
+                                                <label className="block text-gray-300 mb-2 font-semibold">Full Name *</label>
+                                                <input
+                                                    type="text"
+                                                    name="name"
+                                                    value={formData.name}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                                    placeholder="John Doe"
+                                                />
+                                            </div>
+                                            
+                                            <div>
+                                                <label className="block text-gray-300 mb-2 font-semibold">Email Address *</label>
+                                                <input
+                                                    type="email"
+                                                    name="email"
+                                                    value={formData.email}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                                    placeholder="john@example.com"
+                                                />
+                                            </div>
+                                            
+                                            <div>
+                                                <label className="block text-gray-300 mb-2 font-semibold">Phone Number</label>
+                                                <input
+                                                    type="tel"
+                                                    name="phone"
+                                                    value={formData.phone}
+                                                    onChange={handleChange}
+                                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                                    placeholder="+1 (555) 123-4567"
+                                                />
+                                            </div>
+                                            
+                                            <div>
+                                                <label className="block text-gray-300 mb-2 font-semibold">Service Interested In</label>
+                                                <select
+                                                    name="service"
+                                                    value={formData.service}
+                                                    onChange={handleChange}
+                                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                                >
+                                                    <option value="">Select a service</option>
+                                                    <option value="clinical">Clinical Pathology</option>
+                                                    <option value="molecular">Molecular Diagnostics</option>
+                                                    <option value="microbiology">Microbiology</option>
+                                                    <option value="histopathology">Histopathology</option>
+                                                    <option value="cardiac">Cardiac Diagnostics</option>
+                                                    <option value="hormone">Hormone Testing</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div>
+                                                <label className="block text-gray-300 mb-2 font-semibold">Message *</label>
+                                                <textarea
+                                                    name="message"
+                                                    value={formData.message}
+                                                    onChange={handleChange}
+                                                    required
+                                                    rows="4"
+                                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-colors resize-none"
+                                                    placeholder="Tell us about your inquiry..."
+                                                ></textarea>
+                                            </div>
+                                            
+                                            <button type="submit" className="w-full btn-primary px-6 py-4 rounded-lg text-white font-bold text-lg">
+                                                Send Message
+                                            </button>
+                                        </form>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Footer Component
+        const Footer = () => {
+            return (
+                <footer className="bg-gray-900 border-t border-gray-800 py-12 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="grid md:grid-cols-4 gap-8 mb-8">
+                            <div>
+                                <div className="flex items-center space-x-3 mb-4">
+                                    <div className="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                                        <i className="fas fa-heartbeat text-xl text-white"></i>
+                                    </div>
+                                    <span className="text-xl font-bold gradient-text">PethoMed</span>
+                                </div>
+                                <p className="text-gray-400 text-sm">
+                                    Leading pathology and medical diagnostic services with cutting-edge technology and expert care.
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h4 className="font-bold mb-4">Quick Links</h4>
+                                <div className="space-y-2">
+                                    <Link to="/" className="block text-gray-400 hover:text-white transition-colors">Home</Link>
+                                    <Link to="/services" className="block text-gray-400 hover:text-white transition-colors">Services</Link>
+                                    <Link to="/about" className="block text-gray-400 hover:text-white transition-colors">About</Link>
+                                    <Link to="/contact" className="block text-gray-400 hover:text-white transition-colors">Contact</Link>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 className="font-bold mb-4">Services</h4>
+                                <div className="space-y-2">
+                                    <p className="text-gray-400 text-sm">Clinical Pathology</p>
+                                    <p className="text-gray-400 text-sm">Molecular Diagnostics</p>
+                                    <p className="text-gray-400 text-sm">Microbiology</p>
+                                    <p className="text-gray-400 text-sm">Histopathology</p>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 className="font-bold mb-4">Contact</h4>
+                                <div className="space-y-2">
+                                    <p className="text-gray-400 text-sm">
+                                        <i className="fas fa-phone mr-2"></i>
+                                        +1 (555) 123-4567
+                                    </p>
+                                    <p className="text-gray-400 text-sm">
+                                        <i className="fas fa-envelope mr-2"></i>
+                                        info@pethomed.com
+                                    </p>
+                                    <p className="text-gray-400 text-sm">
+                                        <i className="fas fa-location-dot mr-2"></i>
+                                        New York, NY 10001
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="border-t border-gray-800 pt-8 text-center">
+                            <p className="text-gray-400 text-sm">
+                                © 2024 PethoMed. All rights reserved. | Advanced Pathology & Medical Diagnostics
+                            </p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+        
+        // Main App Component
+        const App = () => {
+            return (
+                <div className="min-h-screen bg-gray-950 text-white">
+                    <Navigation />
+                    <Router>
+                        <Route path="/"><HomePage /></Route>
+                        <Route path="/services"><ServicesPage /></Route>
+                        <Route path="/about"><AboutPage /></Route>
+                        <Route path="/contact"><ContactPage /></Route>
+                    </Router>
+                    <Footer />
+                </div>
+            );
+        };
+        
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
